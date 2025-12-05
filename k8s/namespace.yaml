@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+  labels:
+    name: ecommerce
+    app.kubernetes.io/name: ecommerce
+    app.kubernetes.io/part-of: ecommerce-app
+

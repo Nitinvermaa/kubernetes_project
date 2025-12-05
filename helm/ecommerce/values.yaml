@@ -1,0 +1,107 @@
+# Default values for ecommerce.
+
+# Global settings
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+
+# MySQL configuration
+mysql:
+  enabled: true
+  image:
+    repository: mysql
+    tag: "8.0"
+    pullPolicy: IfNotPresent
+  auth:
+    rootPassword: "rootpassword"
+    database: "ecommerce"
+    username: "ecommerce"
+    password: "ecommerce123"
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi
+      storageClass: ""
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+
+# Backend configuration
+backend:
+  replicaCount: 2
+  image:
+    repository: ecommerce-backend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    jwtSecretKey: "your-super-secret-key-change-in-production"
+    corsOrigins: '["http://localhost:3000","http://ecommerce.local"]'
+  probes:
+    liveness:
+      path: /health
+      initialDelaySeconds: 30
+      periodSeconds: 10
+    readiness:
+      path: /ready
+      initialDelaySeconds: 10
+      periodSeconds: 5
+
+# Frontend configuration
+frontend:
+  replicaCount: 2
+  image:
+    repository: ecommerce-frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  probes:
+    liveness:
+      path: /health
+      initialDelaySeconds: 10
+      periodSeconds: 10
+    readiness:
+      path: /health
+      initialDelaySeconds: 5
+      periodSeconds: 5
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  host: ecommerce.local
+  annotations: {}
+  tls: []
+
+# Seed job configuration
+seedJob:
+  enabled: true
+
+# ServiceMonitor for Prometheus
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  scrapeTimeout: 10s
+

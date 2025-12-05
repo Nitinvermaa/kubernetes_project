@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg-primary: #0a0f0d;
+  --color-bg-secondary: #111916;
+  --color-bg-tertiary: #1a2420;
+  --color-accent: #22c55e;
+  --color-accent-light: #4ade80;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+  min-height: 100vh;
+  color: #f9fafb;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-bg-tertiary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2a3830;
+}
+
+/* Animated gradient background */
+.gradient-bg {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 197, 94, 0.1) 0%,
+    rgba(16, 185, 129, 0.05) 50%,
+    rgba(5, 150, 105, 0.1) 100%
+  );
+}
+
+/* Glass effect */
+.glass {
+  background: rgba(26, 36, 32, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(74, 222, 128, 0.1);
+}
+
+/* Card hover effect */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(34, 197, 94, 0.1);
+}
+
+/* Button styles */
+.btn-primary {
+  @apply bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold py-2.5 px-6 rounded-xl 
+         hover:from-primary-600 hover:to-primary-700 transition-all duration-300 
+         shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40;
+}
+
+.btn-secondary {
+  @apply bg-gray-800 text-gray-100 font-medium py-2.5 px-6 rounded-xl 
+         border border-gray-700 hover:bg-gray-700 hover:border-gray-600 
+         transition-all duration-300;
+}
+
+/* Input styles */
+.input-field {
+  @apply w-full bg-gray-900/50 border border-gray-700 rounded-xl px-4 py-3 
+         text-gray-100 placeholder-gray-500 focus:outline-none focus:border-primary-500 
+         focus:ring-2 focus:ring-primary-500/20 transition-all duration-300;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+

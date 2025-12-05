@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-config
+  namespace: ecommerce
+  labels:
+    app: mysql
+data:
+  MYSQL_DATABASE: "ecommerce"
+  MYSQL_USER: "ecommerce"
+

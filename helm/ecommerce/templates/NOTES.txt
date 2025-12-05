@@ -1,0 +1,33 @@
+🎉 E-Commerce Application Deployed!
+
+{{- if .Values.ingress.enabled }}
+1. Access the application:
+   http://{{ .Values.ingress.host }}
+
+   Make sure to add the following to your /etc/hosts file:
+   $(minikube ip) {{ .Values.ingress.host }}
+
+{{- else }}
+1. Get the application URL by running:
+   export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "ecommerce.name" . }},app.kubernetes.io/instance={{ .Release.Name }},app.kubernetes.io/component=frontend" -o jsonpath="{.items[0].metadata.name}")
+   kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:80
+   echo "Visit http://localhost:8080"
+{{- end }}
+
+2. Access the API documentation:
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "ecommerce.backendFullname" . }} 8000:{{ .Values.backend.service.port }}
+   Open http://localhost:8000/api/docs
+
+3. Check deployment status:
+   kubectl get pods -n {{ .Release.Namespace }} -l "app.kubernetes.io/instance={{ .Release.Name }}"
+
+4. View logs:
+   kubectl logs -f deployment/{{ include "ecommerce.backendFullname" . }} -n {{ .Release.Namespace }}
+   kubectl logs -f deployment/{{ include "ecommerce.frontendFullname" . }} -n {{ .Release.Namespace }}
+
+5. Demo accounts:
+   Admin: admin@ecommerce.com / admin123
+   User:  user@example.com / user123
+
+Happy learning! 🚀
+

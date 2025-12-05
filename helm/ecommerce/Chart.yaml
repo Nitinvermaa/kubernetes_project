@@ -1,0 +1,23 @@
+apiVersion: v2
+name: ecommerce
+description: E-Commerce application Helm chart for Kubernetes learning
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.23.0"
+
+maintainers:
+  - name: Your Name
+    email: your.email@example.com
+
+keywords:
+  - ecommerce
+  - fastapi
+  - react
+  - kubernetes
+  - learning
+
+home: https://github.com/yourusername/kubernetes_project
+sources:
+  - https://github.com/yourusername/kubernetes_project
+

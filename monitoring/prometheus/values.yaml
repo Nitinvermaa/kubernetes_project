@@ -1,0 +1,115 @@
+# Prometheus Stack Values for E-Commerce Monitoring
+# Use with: helm install prometheus prometheus-community/kube-prometheus-stack -f values.yaml -n monitoring
+
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    additionalScrapeConfigs:
+      - job_name: 'ecommerce-backend'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - ecommerce
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_namespace]
+            action: replace
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            action: replace
+            target_label: pod
+
+grafana:
+  enabled: true
+  adminPassword: admin
+  persistence:
+    enabled: false
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: 'default'
+          orgId: 1
+          folder: 'E-Commerce'
+          type: file
+          disableDeletion: false
+          editable: true
+          options:
+            path: /var/lib/grafana/dashboards/default
+  dashboards:
+    default:
+      ecommerce-app:
+        json: |
+          {
+            "title": "E-Commerce Application",
+            "uid": "ecommerce-app",
+            "tags": ["ecommerce", "fastapi"],
+            "timezone": "browser",
+            "refresh": "30s",
+            "panels": [
+              {
+                "title": "Request Rate",
+                "type": "stat",
+                "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+                "targets": [{"expr": "sum(rate(http_requests_total[5m]))", "refId": "A"}],
+                "fieldConfig": {"defaults": {"unit": "reqps"}}
+              },
+              {
+                "title": "Error Rate",
+                "type": "stat",
+                "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+                "targets": [{"expr": "sum(rate(http_requests_total{status=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m])) * 100 or vector(0)", "refId": "A"}],
+                "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]}}}
+              },
+              {
+                "title": "Avg Response Time",
+                "type": "stat",
+                "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+                "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))", "refId": "A"}],
+                "fieldConfig": {"defaults": {"unit": "s"}}
+              },
+              {
+                "title": "Active Pods",
+                "type": "stat",
+                "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+                "targets": [{"expr": "count(kube_pod_status_ready{namespace=\"ecommerce\", condition=\"true\"})", "refId": "A"}]
+              }
+            ]
+          }
+
+alertmanager:
+  enabled: true
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by: ['alertname', 'severity']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: 'default'
+    receivers:
+      - name: 'default'
+
+kubeStateMetrics:
+  enabled: true
+
+nodeExporter:
+  enabled: true
+
+prometheusOperator:
+  enabled: true
+
